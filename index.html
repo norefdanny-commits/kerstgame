@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HEERLERHEIDE KERSTBORDER CONTROL: SANTA'S CHECKPOINT 🎄</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #020617;
+            font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 800;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.9);
+            pointer-events: none;
+            z-index: 10;
+        }
+        .hud-panel {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(16px);
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 2px solid rgba(56, 189, 248, 0.4);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        #radio-log {
+            position: absolute;
+            bottom: 100px;
+            left: 20px;
+            width: 400px;
+            background: rgba(10, 15, 30, 0.95);
+            border: 2px solid #38bdf8;
+            border-radius: 14px;
+            padding: 15px;
+            color: #38bdf8;
+            font-family: monospace;
+            font-size: 13px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            z-index: 10;
+            pointer-events: none;
+        }
+        #inspection-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 480px;
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(20px);
+            border: 3px solid #38bdf8;
+            border-radius: 20px;
+            padding: 22px;
+            color: #fff;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+            z-index: 50;
+            display: none;
+            max-height: 95vh;
+            overflow-y: auto;
+        }
+        #inspection-panel h3 {
+            margin: 0 0 12px 0;
+            color: #38bdf8;
+            font-size: 20px;
+            text-align: center;
+            letter-spacing: 1px;
+            border-bottom: 2px solid rgba(56,189,248,0.3);
+            padding-bottom: 8px;
+        }
+        .doc-row {
+            margin: 8px 0;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .doc-label { color: #94a3b8; }
+        .doc-val { color: #f8fafc; font-weight: bold; }
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        .action-btn {
+            padding: 10px;
+            font-size: 11px;
+            font-weight: 900;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s, background 0.2s;
+        }
+        .action-btn:hover { transform: scale(1.03); }
+        .btn-approve { background: #22c55e; color: #fff; grid-column: span 2; }
+        .btn-deny { background: #ef4444; color: #fff; }
+        .btn-deport { background: #8b5cf6; color: #fff; }
+        .btn-drugs { background: #f59e0b; color: #000; }
+        .btn-xray { background: #0284c7; color: #fff; }
+        .btn-uv { background: #a855f7; color: #fff; }
+        .btn-k9 { background: #ec4899; color: #fff; }
+        .btn-anpr { background: #0d9488; color: #fff; }
+        .btn-breath { background: #e0e7ff; color: #1e1b4b; }
+        .btn-bribe { background: #eab308; color: #000; grid-column: span 2; display: none; }
+        .btn-shoot { background: #dc2626; color: #fff; grid-column: span 2; font-size: 13px; }
+
+        #bribe-alert {
+            background: rgba(234, 179, 8, 0.2);
+            border: 2px dashed #eab308;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            color: #fde047;
+            font-weight: bold;
+            margin-bottom: 12px;
+            display: none;
+            font-size: 13px;
+        }
+
+        #upgrade-shop {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 480px;
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(20px);
+            border: 3px solid #f59e0b;
+            border-radius: 20px;
+            padding: 22px;
+            color: #fff;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+            z-index: 60;
+            display: none;
+        }
+        .shop-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(30, 41, 59, 0.8);
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            font-size: 13px;
+        }
+        .shop-btn {
+            background: #f59e0b;
+            color: #000;
+            border: none;
+            padding: 6px 12px;
+            font-weight: 900;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .shop-btn:hover { background: #fbbf24; }
+
+        #shift-report {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 550px;
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(25px);
+            border: 3px solid #22c55e;
+            border-radius: 24px;
+            padding: 30px;
+            color: #fff;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.9);
+            z-index: 150;
+            display: none;
+            text-align: center;
+        }
+
+        #stunt-ticker {
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 32px;
+            font-weight: 900;
+            color: #ef4444;
+            text-shadow: 0 0 25px rgba(239,68,68,0.8);
+            text-align: center;
+            pointer-events: none;
+            z-index: 15;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        #instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(14px);
+            border: 2px solid #38bdf8;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 16px;
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+        #instructions h2 {
+            margin: 0 0 4px 0;
+            color: #38bdf8;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+        #instructions p {
+            margin: 2px 0;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        #start-screen, #game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #030712 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            overflow: hidden;
+        }
+        .menu-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(25px);
+            border: 2px solid rgba(56, 189, 248, 0.4);
+            border-radius: 28px;
+            padding: 45px 55px;
+            text-align: center;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.8), inset 0 0 30px rgba(56, 189, 248, 0.1);
+            max-width: 700px;
+            width: 90%;
+            animation: floatIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes floatIn {
+            from { transform: translateY(40px) scale(0.95); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .menu-title {
+            font-size: 38px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #38bdf8, #818cf8, #f43f5e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 40px rgba(56,189,248,0.5);
+        }
+        .menu-subtitle {
+            font-size: 15px;
+            color: #94a3b8;
+            margin-bottom: 30px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .menu-btn {
+            background: linear-gradient(135deg, #0284c7, #4f46e5);
+            border: none;
+            color: #fff;
+            padding: 16px 40px;
+            font-size: 17px;
+            font-weight: 900;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 10px 35px rgba(2, 132, 199, 0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+            letter-spacing: 1.5px;
+            margin: 8px;
+        }
+        .menu-btn:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 15px 45px rgba(79, 70, 229, 0.7);
+        }
+    </style>
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="start-screen">
+        <div class="menu-card">
+            <div class="menu-title">HEERLERHEIDE KERSTBORDER CONTROL 🎄</div>
+            <div class="menu-subtitle">SANTA'S NORTH POLE CHECKPOINT & ELVES SMUGGLER HUNT 🎅</div>
+            <p style="color: #cbd5e1; font-size: 14px; line-height: 1.6; margin-bottom: 30px;">
+                Sneeuwachtige grensbeveiliging in HD 3D Heerlerheide! Inspecteer elfenpaspoorten, kerstcadeautjes X-Ray, glühwein blaastests, zet de K9 rendierhond in, arresteer Grinch-smokkelaars, of achtervolg doorbrekende sleeën op je Yamaha Aerox kerstmotor met zwaailicht! ❄️🎁
+            </p>
+            <button class="menu-btn" onclick="startGame()">START KERSTDIENST 🎄</button>
+        </div>
+    </div>
+
+    <div id="hud">
+        <div class="hud-panel">
+            <span>STATUS:</span> <span id="status-display" style="color: #22c55e;">STAND-BY</span>
+        </div>
+        <div class="hud-panel">
+            <span>RANG:</span> <span id="rank-display" style="color: #38bdf8;">Kerst-Aspirant</span>
+        </div>
+        <div class="hud-panel">
+            <span>BUDGET:</span> <span id="money-display" style="color: #f59e0b;">€0</span>
+        </div>
+        <div class="hud-panel">
+            <span>SCHIFT VOERTUIGEN:</span> <span id="shift-display" style="color: #a855f7;">0 / 5</span>
+        </div>
+        <div class="hud-panel">
+            <span>GRINCH NEUTRALISATIES:</span> <span id="neutralized-display" style="color: #ef4444;">0</span>
+        </div>
+        <div class="hud-panel" style="pointer-events: auto; cursor: pointer;" onclick="toggleShop()">
+            <span>🎁 KERST SHOP & UPGRADES</span>
+        </div>
+    </div>
+
+    <div id="radio-log">
+        <b>[KERSTMARECHAUSSEE DISPATCH 🎅]</b><br>
+        <span id="radio-text">Kerstprotocollen geladen. Wachten op eerste slee / voertuig...</span>
+    </div>
+
+    <div id="inspection-panel">
+        <h3>TACTISCHE CONTROLE & DOSSIER</h3>
+        <div id="bribe-alert">⚠️ VERDACHTE BIEDT EEN STEEKPENNING AAN (€1000)!</div>
+        <div class="doc-row"><span class="doc-label">BESTUURDER:</span> <span class="doc-val" id="doc-name">-</span></div>
+        <div class="doc-row"><span class="doc-label">HERKOMST / DOEL:</span> <span class="doc-val" id="doc-origin">-</span></div>
+        <div class="doc-row"><span class="doc-label">KENTEKEN (ANPR):</span> <span class="doc-val" id="doc-plate" style="color: #38bdf8;">[ Klik ANPR ]</span></div>
+        <div class="doc-row"><span class="doc-label">PASPOORT & GELDIGHEID:</span> <span class="doc-val" id="doc-passport">-</span></div>
+        <div class="doc-row"><span class="doc-label">ALCOHOL (BLAASTEST):</span> <span class="doc-val" id="doc-alcohol" style="color: #e0e7ff;">[ Klik Blaastest ]</span></div>
+        <div class="doc-row"><span class="doc-label">X-RAY LADING SCAN:</span> <span class="doc-val" id="doc-cargo" style="color: #38bdf8;">[ Klik X-Ray ]</span></div>
+        <div class="doc-row"><span class="doc-label">UV BLACKLIGHT STEMPEL:</span> <span class="doc-val" id="doc-uv" style="color: #a855f7;">[ Klik UV ]</span></div>
+        <div class="doc-row"><span class="doc-label">DRUGS / K9 SPEURHOND:</span> <span class="doc-val" id="doc-drugs" style="color: #f59e0b;">[ Klik Drugs/K9 ]</span></div>
+        <div class="btn-group">
+            <button class="action-btn btn-anpr" onclick="scanANPR()">ANPR KENTEKEN</button>
+            <button class="action-btn btn-breath" onclick="performBreathTest()">BLAASTEST</button>
+            <button class="action-btn btn-drugs" onclick="searchDrugs()">DRUGS SCAN</button>
+            <button class="action-btn btn-xray" onclick="performXRay()">X-RAY SCAN</button>
+            <button class="action-btn btn-uv" onclick="performUVCheck()">UV BLACKLIGHT</button>
+            <button class="action-btn btn-k9" onclick="deployK9()">INZET K9 HOND</button>
+            <button class="action-btn btn-bribe" id="btn-bribe" onclick="acceptBribe()">ACCEPTEER STEEKPENNING (€1000)</button>
+            <button class="action-btn btn-deny" onclick="denyCar()">WEIGEREN</button>
+            <button class="action-btn btn-deport" onclick="deportCar()">DEPORTEREN</button>
+            <button class="action-btn btn-shoot" onclick="shootSuspect()">VERDACHTE NEUTRALISEREN</button>
+            <button class="action-btn btn-approve" onclick="approveCar()">TOELATEN (SLAGBOOM OPEN)</button>
+        </div>
+    </div>
+
+    <div id="upgrade-shop">
+        <h3 style="color: #f59e0b; margin-top: 0; text-align: center; border-bottom: 2px solid rgba(245,158,11,0.3); padding-bottom: 10px;">MARECHAUSSEE TACTISCHE SHOP</h3>
+        <div class="shop-item">
+            <div><b>ANPR Wanted Database</b><br><small style="color:#94a3b8;">Automatische kentekenscanner voor criminelen</small></div>
+            <button class="shop-btn" id="shop-anpr" onclick="buyUpgrade('anpr')">€400</button>
+        </div>
+        <div class="shop-item">
+            <div><b>K9 Hondeenheid</b><br><small style="color:#94a3b8;">100% zekere drugsscan door speurhond</small></div>
+            <button class="shop-btn" id="shop-k9" onclick="buyUpgrade('k9')">€500</button>
+        </div>
+        <div class="shop-item">
+            <div><b>Digitale Blaastest</b><br><small style="color:#94a3b8;">Direct alcoholgehalte controleren</small></div>
+            <button class="shop-btn" id="shop-breath" onclick="buyUpgrade('breath')">€600</button>
+        </div>
+        <div class="shop-item">
+            <div><b>Scooter Turbo Tuning</b><br><small style="color:#94a3b8;">Verhoog topsnelheid & acceleratie Yamaha Aerox</small></div>
+            <button class="shop-btn" id="shop-turbo" onclick="buyUpgrade('turbo')">€700</button>
+        </div>
+        <div class="shop-item">
+            <div><b>Geavanceerde X-Ray</b><br><small style="color:#94a3b8;">X-Ray toont direct smokkelwaar & wapens</small></div>
+            <button class="shop-btn" id="shop-xray" onclick="buyUpgrade('xray')">€800</button>
+        </div>
+        <div class="shop-item">
+            <div><b>Thermische Hartslagsensor</b><br><small style="color:#94a3b8;">Zie verborgen personen in carrosserie</small></div>
+            <button class="shop-btn" id="shop-thermal" onclick="buyUpgrade('thermal')">€1200</button>
+        </div>
+        <div style="text-align: center; margin-top: 15px;">
+            <button class="menu-btn" style="padding: 10px 25px; font-size: 14px;" onclick="toggleShop()">SLUIT SHOP</button>
+        </div>
+    </div>
+
+    <div id="shift-report">
+        <h2 style="color: #22c55e; margin-top:0;">SCHIFT RAPPORT VOLTOOID</h2>
+        <p id="shift-stats" style="color: #cbd5e1; font-size: 15px; line-height: 1.6; margin: 20px 0;">Uitstekend werk, marechaussee!</p>
+        <button class="menu-btn" onclick="nextShift()">START VOLGENDE SCHIFT</button>
+    </div>
+
+    <div id="stunt-ticker">TARGET NEUTRALISATIE!</div>
+    
+    <div id="instructions">
+        <h2>TACTISCHE BEDIENING</h2>
+        <p><b>W/S of Pijltjes</b> = Motor Gas & Achteruit | <b>A/D</b> = Sturen | <b>C</b> = Wissel Camera (Booth / Achtervolging)</p>
+        <p>Inspecteer paspoorten, ANPR kentekens, blaastests en X-Ray, of achtervolg doorbrekende smokkelaars!</p>
+    </div>
+
+    <div id="game-over-screen" style="display: none;">
+        <div class="menu-card">
+            <div class="menu-title" style="background: linear-gradient(135deg, #ef4444, #f43f5e); -webkit-background-clip: text;">MISSIE BEËINDIGD</div>
+            <div class="menu-subtitle" id="game-over-msg">Je bent ontslagen wegens onjuist optreden!</div>
+            <p style="color: #f59e0b; font-size: 22px; font-weight: bold; margin-bottom: 20px;">Verdiend kapitaal: <span id="final-money">€0</span></p>
+            <button class="menu-btn" onclick="restartGame()">NIEUWE MISSIE STARTEN</button>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script>
+        let scene, camera, renderer;
+        let officerBike;
+        let barrierBar;
+        let currentCar = null;
+        let gameStarted = false;
+        let gameOver = false;
+        let cameraMode = 'booth';
+
+        let money = 0;
+        let neutralizedCount = 0;
+        let shiftCount = 0;
+        let shiftVehiclesInspected = 0;
+        const shiftTarget = 5;
+        let playerRank = "Aspirant-Agent";
+
+        let upgrades = { anpr: false, k9: false, breath: false, turbo: false, xray: false, thermal: false };
+
+        let posX = 0, posZ = 15;
+        let angle = 0;
+        let currentSpeed = 0;
+        let maxSpeed = 1.4;
+        const acceleration = 0.045;
+        const friction = 0.93;
+
+        let moveForward = false, moveBackward = false, turnLeft = false, turnRight = false;
+        let audioCtx = null;
+        let rainParticles;
+        let searchlight;
+
+        function initAudio() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playSound(type) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+
+            if (type === 'stamp') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(140, now);
+                osc.frequency.setValueAtTime(70, now + 0.05);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } else if (type === 'shot') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(320, now);
+                osc.frequency.exponentialRampToValueAtTime(35, now + 0.35);
+                gain.gain.setValueAtTime(0.6, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'alarm') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(880, now);
+                osc.frequency.linearRampToValueAtTime(440, now + 0.4);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'bark') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(450, now);
+                osc.frequency.setValueAtTime(300, now + 0.1);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            } else if (type === 'cash') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+        }
+
+        function setRadio(text) {
+            document.getElementById('radio-text').innerText = text;
+        }
+
+        function toggleShop() {
+            const shop = document.getElementById('upgrade-shop');
+            shop.style.display = shop.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function buyUpgrade(type) {
+            const costs = { anpr: 400, k9: 500, breath: 600, turbo: 700, xray: 800, thermal: 1200 };
+            if (money >= costs[type] && !upgrades[type]) {
+                money -= costs[type];
+                upgrades[type] = true;
+                if (type === 'turbo') maxSpeed = 2.1;
+                document.getElementById('money-display').innerText = '€' + money;
+                document.getElementById('shop-' + type).innerText = 'GEKOCHT';
+                document.getElementById('shop-' + type).style.background = '#22c55e';
+                setRadio(`Upgrade ontgrendeld: ${type.toUpperCase()}!`);
+                playSound('cash');
+            } else {
+                setRadio("Onvoldoende budget of reeds aangeschaft.");
+            }
+        }
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            gameStarted = true;
+            initAudio();
+            spawnNextCar();
+            setRadio("Tactische dienst gestart. Eerste voertuig nadert checkpoint.");
+        }
+
+        init();
+        animate();
+
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0b132b);
+            scene.fog = new THREE.FogExp2(0x0b132b, 0.0015);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0x93c5fd, 1.4);
+            scene.add(ambientLight);
+
+            const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.4);
+            sunLight.position.set(150, 250, 120);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 2048;
+            sunLight.shadow.mapSize.height = 2048;
+            scene.add(sunLight);
+
+            // Snowy Ground & Road
+            const groundGeo = new THREE.PlaneGeometry(4000, 4000);
+            const groundMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.95 });
+            const ground = new THREE.Mesh(groundGeo, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.y = -0.05;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            const roadGeo = new THREE.BoxGeometry(22, 0.02, 2000);
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+            const road = new THREE.Mesh(roadGeo, roadMat);
+            road.position.set(0, 0, 0);
+            road.receiveShadow = true;
+            scene.add(road);
+
+            const lineMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+            for (let z = -800; z <= 800; z += 20) {
+                const line = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.03, 6), lineMat);
+                line.position.set(0, 0.02, z);
+                scene.add(line);
+            }
+
+            // Snow particles
+            const snowGeo = new THREE.BufferGeometry();
+            const snowCount = 2000;
+            const snowPos = [];
+            for (let i = 0; i < snowCount; i++) {
+                snowPos.push((Math.random() - 0.5) * 500, Math.random() * 200, (Math.random() - 0.5) * 900);
+            }
+            snowGeo.setAttribute('position', new THREE.Float32BufferAttribute(snowPos, 3));
+            const snowMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.9, transparent: true, opacity: 0.85 });
+            rainParticles = new THREE.Points(snowGeo, snowMat);
+            scene.add(rainParticles);
+
+            buildChristmasTrees();
+            buildHDStation();
+            createHDOfficerBike();
+
+            window.addEventListener('resize', onWindowResize);
+            document.addEventListener('keydown', onKeyDown);
+            document.addEventListener('keyup', onKeyUp);
+        }
+
+        function buildChristmasTrees() {
+            const treeGroup = new THREE.Group();
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.8 });
+            const leavesMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.6 });
+            const snowMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+            const starMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+
+            const treePositions = [
+                {x: -16, z: -15}, {x: -16, z: 15}, {x: 18, z: -15}, {x: 18, z: 15},
+                {x: -20, z: 45}, {x: 20, z: 45}, {x: -20, z: -45}, {x: 20, z: -45}
+            ];
+
+            treePositions.forEach(pos => {
+                const singleTree = new THREE.Group();
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 2.2, 8), trunkMat);
+                trunk.position.y = 1.1;
+                trunk.castShadow = true;
+                singleTree.add(trunk);
+
+                for (let l = 0; l < 3; l++) {
+                    const radius = 2.4 - l * 0.6;
+                    const cone = new THREE.Mesh(new THREE.ConeGeometry(radius, 2.2, 8), leavesMat);
+                    cone.position.y = 2.4 + l * 1.6;
+                    cone.castShadow = true;
+                    singleTree.add(cone);
+
+                    const snowCap = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.92, 0.5, 8), snowMat);
+                    snowCap.position.y = 2.4 + l * 1.6 + 0.9;
+                    singleTree.add(snowCap);
+                }
+
+                const star = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), starMat);
+                star.position.y = 7.6;
+                star.rotation.y = Math.PI / 4;
+                singleTree.add(star);
+
+                singleTree.position.set(pos.x, 0, pos.z);
+                treeGroup.add(singleTree);
+            });
+
+            scene.add(treeGroup);
+        }
+
+        function buildHDStation() {
+            const boothGroup = new THREE.Group();
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.3 });
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(6.5, 4.5, 6.5), baseMat);
+            cabin.position.y = 2.25;
+            cabin.castShadow = true;
+            cabin.receiveShadow = true;
+            boothGroup.add(cabin);
+
+            const roofMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 });
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.6, 7.5), roofMat);
+            roof.position.y = 4.7;
+            roof.castShadow = true;
+            boothGroup.add(roof);
+
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, roughness: 0.1, metalness: 0.9 });
+            const frontWindow = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.4, 0.1), glassMat);
+            frontWindow.position.set(0, 2.3, 3.3);
+            boothGroup.add(frontWindow);
+
+            boothGroup.position.set(10, 0, 0);
+            scene.add(boothGroup);
+
+            // Watchtower & Rotating Searchlight
+            const towerMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8 });
+            const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.55, 16), towerMat);
+            tower.position.set(10, 8, -8);
+            tower.castShadow = true;
+            scene.add(tower);
+
+            searchlight = new THREE.SpotLight(0x38bdf8, 4.0, 150, Math.PI / 6, 0.5, 1);
+            searchlight.position.set(10, 15, -8);
+            searchlight.target.position.set(0, 0, 0);
+            scene.add(searchlight);
+            scene.add(searchlight.target);
+
+            // Barrier Gate
+            const postMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6 });
+            const post = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.4, 1.2), postMat);
+            post.position.set(-6, 1.7, 0);
+            post.castShadow = true;
+            scene.add(post);
+
+            const barGroup = new THREE.Group();
+            const barMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 });
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(11, 0.48, 0.48), barMat);
+            bar.position.set(5.5, 0, 0);
+            bar.castShadow = true;
+            barGroup.add(bar);
+
+            const stripeMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+            for (let i = 1; i <= 5; i++) {
+                const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.52, 0.52), stripeMat);
+                stripe.position.set(i * 2 - 1, 0, 0);
+                barGroup.add(stripe);
+            }
+
+            barGroup.position.set(-6, 3.0, 0);
+            scene.add(barGroup);
+            barrierBar = barGroup;
+
+            // Concrete road blocks
+            for (let zOffset of [-20, 20]) {
+                const bMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
+                const block = new THREE.Mesh(new THREE.BoxGeometry(3, 1.8, 8), bMat);
+                block.position.set(-13, 0.9, zOffset);
+                block.castShadow = true;
+                block.receiveShadow = true;
+                scene.add(block);
+            }
+        }
+
+        function createHDOfficerBike() {
+            officerBike = new THREE.Group();
+
+            const redFairingMat = new THREE.MeshStandardMaterial({ color: 0xdd1122, roughness: 0.25, metalness: 0.5 });
+            const darkBodyMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.6 });
+            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.9, roughness: 0.1 });
+
+            const floorboard = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.2, 1.4), darkBodyMat);
+            floorboard.position.set(0, 0.35, 0);
+            floorboard.castShadow = true;
+            officerBike.add(floorboard);
+
+            const frontFairing = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.8, 0.6), redFairingMat);
+            frontFairing.position.set(0, 0.7, -0.6);
+            frontFairing.rotation.x = -0.2;
+            frontFairing.castShadow = true;
+            officerBike.add(frontFairing);
+
+            const lightGlassMat = new THREE.MeshBasicMaterial({ color: 0xffffee });
+            const headlight1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.1), lightGlassMat);
+            headlight1.position.set(-0.18, 0.75, -0.92);
+            officerBike.add(headlight1);
+
+            const headlight2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.1), lightGlassMat);
+            headlight2.position.set(0.18, 0.75, -0.92);
+            officerBike.add(headlight2);
+
+            const rearFairing = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 1.2), redFairingMat);
+            rearFairing.position.set(0, 0.8, 0.4);
+            rearFairing.castShadow = true;
+            officerBike.add(rearFairing);
+
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.22, 1.0), darkBodyMat);
+            seat.position.set(0, 1.15, 0.2);
+            seat.castShadow = true;
+            officerBike.add(seat);
+
+            const handlebars = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9), chromeMat);
+            handlebars.rotation.z = Math.PI / 2;
+            handlebars.position.set(0, 1.35, -0.5);
+            officerBike.add(handlebars);
+
+            const wheelGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.28, 24);
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4 });
+            
+            const frontWheel = new THREE.Mesh(wheelGeo, wheelMat);
+            frontWheel.rotation.z = Math.PI / 2;
+            frontWheel.position.set(0, 0.36, -0.95);
+            officerBike.add(frontWheel);
+
+            const backWheel = new THREE.Mesh(wheelGeo, wheelMat);
+            backWheel.rotation.z = Math.PI / 2;
+            backWheel.position.set(0, 0.36, 0.95);
+            officerBike.add(backWheel);
+
+            const lightMat = new THREE.MeshBasicMaterial({ color: 0x0088ff });
+            const pLight = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.25, 0.3), lightMat);
+            pLight.position.set(0, 1.55, 0.8);
+            officerBike.add(pLight);
+            officerBike.userData.sirenLight = pLight;
+
+            officerBike.position.set(posX, 0.3, posZ);
+            scene.add(officerBike);
+        }
+
+        function spawnNextCar() {
+            if (gameOver) return;
+            const names = ["Kerstman (Santa Claus)", "Elfenbaas Klaas", "Rudolph het Rendier", "Frosty de Sneeuwman", "Koning Wenceslas", "De Grinch", "Klaas Vaak", "Kruimeltje", "Mevrouw Claus", "Pieternel"];
+            const origins = ["Noordpool (Lapland)", "Kerstdorp (Finland)", "Snoepgoedfabriek", "Betlehem", "IJspaleis", "Sinterklaashuis", "Rovaniemi", "Stollenfabriek"];
+            const plates = ["SANTA-1", "ELF-889", "XMAS-409", "NOORD-1", "LPL-7712", "GRINCH-0", "STAR-902", "BTHM-811"];
+            const hiddenDrugs = ["Geen", "Geen", "Geen", "1000kg Illegale Pepernoten (€1500)", "Gestolen Kerstballen & Slingers (€2000)", "Verboden Magische Rendierenvoer (€1200)", "Gesmokkelde Wapens & Sneeuwballen (€2500)", "Illegale Glühwein & Kerstkransjes (€1800)"];
+            const alcoholLevels = ["0.0‰ (Schoon)", "0.2‰ (Normaal)", "0.5‰ (Toegestaan)", "1.4‰ (⚠️ TE VEEL GLÜHWEIN!)", "1.9‰ (⚠️ ZWAAR ONDER INFLUGLÜHWEIN!)"];
+            
+            const isSmuggler = Math.random() > 0.4;
+            const hasBribe = isSmuggler && Math.random() > 0.45;
+            const hasFakePassport = Math.random() > 0.65;
+            const isDrunk = Math.random() > 0.75;
+
+            const name = names[Math.floor(Math.random() * names.length)];
+            const origin = origins[Math.floor(Math.random() * origins.length)];
+            const plate = plates[Math.floor(Math.random() * plates.length)];
+            const drugs = isSmuggler ? hiddenDrugs[3 + Math.floor(Math.random() * (hiddenDrugs.length - 3))] : "Schoon (Geen smokkelwaar)";
+            const alcohol = isDrunk ? alcoholLevels[3 + Math.floor(Math.random() * 2)] : alcoholLevels[Math.floor(Math.random() * 3)];
+            const passportStatus = hasFakePassport ? "VERLOPEN / VERVALST" : "GELDIG (KERST PASPOORT)";
+            const carType = Math.floor(Math.random() * 4); // 0: Sedan, 1: Van, 2: Sports, 3: Truck
+
+            currentCar = {
+                name,
+                origin,
+                plate,
+                drugs,
+                alcohol,
+                isSmuggler,
+                hasBribe,
+                hasFakePassport,
+                isDrunk,
+                mesh: createHDCarMesh(carType)
+            };
+
+            currentCar.mesh.position.set(0, 0, 70);
+            scene.add(currentCar.mesh);
+
+            setRadio(`Kerstslee / Voertuig uit ${origin} (${name}), kenteken ${plate} nadert checkpoint.`);
+
+            let driveInterval = setInterval(() => {
+                if (!currentCar) { clearInterval(driveInterval); return; }
+                currentCar.mesh.position.z -= 0.65;
+                if (currentCar.mesh.position.z <= 6) {
+                    clearInterval(driveInterval);
+                    document.getElementById('doc-name').innerText = currentCar.name;
+                    document.getElementById('doc-origin').innerText = currentCar.origin;
+                    document.getElementById('doc-plate').innerText = currentCar.plate + (upgrades.anpr && currentCar.isSmuggler ? " 🚨 [GEZOCHT IN DATABASE!]" : "");
+                    document.getElementById('doc-plate').style.color = (upgrades.anpr && currentCar.isSmuggler) ? "#ef4444" : "#38bdf8";
+                    
+                    document.getElementById('doc-passport').innerText = currentCar.hasFakePassport ? "VERVALST (LET OP!)" : "GELDIG";
+                    document.getElementById('doc-passport').style.color = currentCar.hasFakePassport ? "#ef4444" : "#22c55e";
+                    
+                    document.getElementById('doc-alcohol').innerText = "[ Klik Blaastest ]";
+                    document.getElementById('doc-cargo').innerText = "[ Klik X-Ray Scan ]";
+                    document.getElementById('doc-uv').innerText = "[ Klik UV Blacklight ]";
+                    document.getElementById('doc-drugs').innerText = "[ Klik Drugs / K9 Scan ]";
+                    
+                    if (currentCar.hasBribe) {
+                        document.getElementById('bribe-alert').style.display = 'block';
+                        document.getElementById('btn-bribe').style.display = 'block';
+                    } else {
+                        document.getElementById('bribe-alert').style.display = 'none';
+                        document.getElementById('btn-bribe').style.display = 'none';
+                    }
+
+                    document.getElementById('inspection-panel').style.display = 'block';
+                    document.getElementById('status-display').innerText = "VOERTUIG BIJ CHECKPOINT";
+                }
+            }, 30);
+        }
+
+        function createHDCarMesh(type) {
+            const group = new THREE.Group();
+            let color = 0x64748b; // Grey
+            if (type === 1) color = 0x1e293b; // Dark Van
+            if (type === 2) color = 0xdc2626; // Red Sports
+            if (type === 3) color = 0xf59e0b; // Yellow/Orange Truck
+
+            const bodyMat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.3, metalness: 0.5 });
+            
+            if (type === 3) {
+                // Truck / LKW
+                const cab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.8, 2.2), bodyMat);
+                cab.position.set(0, 1.1, 1.0);
+                cab.castShadow = true;
+                group.add(cab);
+
+                const trailerMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 });
+                const trailer = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 5.0), trailerMat);
+                trailer.position.set(0, 1.5, -2.0);
+                trailer.castShadow = true;
+                group.add(trailer);
+            } else if (type === 1) {
+                // Delivery Van
+                const van = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.6, 4.4), bodyMat);
+                van.position.set(0, 1.0, 0);
+                van.castShadow = true;
+                group.add(van);
+            } else {
+                // Sedan / Hatchback
+                const body = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.1, 3.8), bodyMat);
+                body.position.set(0, 0.7, 0);
+                body.castShadow = true;
+                group.add(body);
+
+                const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.7, 2.0), bodyMat);
+                cabin.position.set(0, 1.5, -0.2);
+                cabin.castShadow = true;
+                group.add(cabin);
+            }
+
+            // Wheels
+            const wheelGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.25, 24);
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.5 });
+            
+            const wheelsPos = [
+                [-1.0, 0.35, 1.2],
+                [1.0, 0.35, 1.2],
+                [-1.0, 0.35, -1.2],
+                [1.0, 0.35, -1.2]
+            ];
+
+            wheelsPos.forEach(pos => {
+                const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+                wheel.rotation.z = Math.PI / 2;
+                wheel.position.set(...pos);
+                wheel.castShadow = true;
+                group.add(wheel);
+            });
+
+            group.rotation.y = Math.PI;
+            return group;
+        }
+
+        function scanANPR() {
+            if (!currentCar) return;
+            playSound('stamp');
+            if (upgrades.anpr) {
+                document.getElementById('doc-plate').innerText = currentCar.plate + (currentCar.isSmuggler ? " 🚨 GEZOCHT IN INTERPOL/PARKSTAD DATABASE!" : " ✅ Schoon in ANPR database");
+                document.getElementById('doc-plate').style.color = currentCar.isSmuggler ? "#ef4444" : "#22c55e";
+            } else {
+                document.getElementById('doc-plate').innerText = currentCar.plate + " (Koop ANPR upgrade in shop voor database check)";
+            }
+        }
+
+        function performBreathTest() {
+            if (!currentCar) return;
+            playSound('stamp');
+            if (upgrades.breath) {
+                document.getElementById('doc-alcohol').innerText = currentCar.alcohol;
+                document.getElementById('doc-alcohol').style.color = currentCar.isDrunk ? "#ef4444" : "#22c55e";
+            } else {
+                document.getElementById('doc-alcohol').innerText = currentCar.isDrunk ? "Vermmoeden van alcohol (Koop Blaastest upgrade)" : "Geen alcohollucht bemerkt.";
+            }
+        }
+
+        function performXRay() {
+            if (!currentCar) return;
+            playSound('stamp');
+            if (upgrades.xray) {
+                document.getElementById('doc-cargo').innerText = currentCar.isSmuggler ? "⚠️ 100% ZEKER X-RAY: " + currentCar.drugs : "✅ Volledig schone lading.";
+            } else {
+                document.getElementById('doc-cargo').innerText = currentCar.isSmuggler ? "Verdachte organische/metalen objecten gedetecteerd!" : "Lading lijkt schoon.";
+            }
+        }
+
+        function performUVCheck() {
+            if (!currentCar) return;
+            playSound('stamp');
+            document.getElementById('doc-uv').innerText = currentCar.hasFakePassport ? "⚠️ UV Watermerk ontbreekt (VERVALST!)" : "✅ Authentieke holografische UV-stempel goedgekeurd.";
+        }
+
+        function searchDrugs() {
+            if (!currentCar) return;
+            playSound('stamp');
+            document.getElementById('doc-drugs').innerText = currentCar.drugs;
+            if (currentCar.isSmuggler) {
+                setRadio("DRUGS / SMOKKELWAAR GEDETECTEERD in het voertuig!");
+            } else {
+                setRadio("Doorzoeking voltooid: Geen narcotische stoffen.");
+            }
+        }
+
+        function deployK9() {
+            if (!currentCar) return;
+            playSound('bark');
+            if (upgrades.k9 || currentCar.isSmuggler) {
+                document.getElementById('doc-drugs').innerText = currentCar.isSmuggler ? "🐕 K9 HOND SLOE ALARM! " + currentCar.drugs : "🐕 K9 Hond geeft aan: Voertuig is 100% schoon.";
+                setRadio(currentCar.isSmuggler ? "K9 SPEURHOND HEEFT DRUGS GERUKEN!" : "K9 hond bevestigt dat voertuig schoon is.");
+            } else {
+                document.getElementById('doc-drugs').innerText = "🐕 K9 Hond reageert kalm.";
+            }
+        }
+
+        function acceptBribe() {
+            if (!currentCar || !currentCar.hasBribe) return;
+            playSound('cash');
+            money += 1000;
+            document.getElementById('money-display').innerText = '€' + money;
+            document.getElementById('inspection-panel').style.display = 'none';
+            setRadio("Steekpenning van €1000 geaccepteerd. Voertuig doorgelaten...");
+            
+            let car = currentCar;
+            currentCar = null;
+            scene.remove(car.mesh);
+            checkShiftProgress();
+        }
+
+        function approveCar() {
+            if (!currentCar) return;
+            playSound('stamp');
+            document.getElementById('inspection-panel').style.display = 'none';
+
+            // Smooth barrier opening animation (rotate Z)
+            let openProgress = 0;
+            let openInterval = setInterval(() => {
+                openProgress += 0.1;
+                barrierBar.rotation.z = Math.min(Math.PI * 0.45, openProgress * (Math.PI * 0.45));
+                if (openProgress >= 1) clearInterval(openInterval);
+            }, 25);
+
+            let car = currentCar;
+            currentCar = null;
+
+            let driveAway = setInterval(() => {
+                car.mesh.position.z -= 0.9;
+                if (car.mesh.position.z < -60) {
+                    clearInterval(driveAway);
+                    scene.remove(car.mesh);
+
+                    // Smooth barrier closing animation
+                    let closeProgress = 0;
+                    let closeInterval = setInterval(() => {
+                        closeProgress += 0.1;
+                        barrierBar.rotation.z = Math.max(0, (1 - closeProgress) * (Math.PI * 0.45));
+                        if (closeProgress >= 1) clearInterval(closeInterval);
+                    }, 25);
+
+                    if (car.isSmuggler || car.isDrunk) {
+                        gameOver = true;
+                        playSound('alarm');
+                        document.getElementById('game-over-msg').innerText = "Je liet een gevaarlijke crimineel / dronken bestuurder door! Ontslagen.";
+                        document.getElementById('final-money').innerText = '€' + money;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    } else {
+                        money += 200;
+                        document.getElementById('money-display').innerText = '€' + money;
+                        setRadio("Voertuig correct doorgelaten. Salaris +€200.");
+                        checkShiftProgress();
+                    }
+                }
+            }, 30);
+        }
+
+        function denyCar() {
+            if (!currentCar) return;
+            playSound('stamp');
+            document.getElementById('inspection-panel').style.display = 'none';
+
+            if (currentCar.isSmuggler || currentCar.hasFakePassport || currentCar.isDrunk) {
+                money += 750;
+                document.getElementById('money-display').innerText = '€' + money;
+                setRadio("Voertuig geweigerd. Correcte handeling! Premie +€750.");
+                scene.remove(currentCar.mesh);
+                currentCar = null;
+                checkShiftProgress();
+            } else {
+                playSound('alarm');
+                setRadio("Fout! Onschuldige toerist geweigerd! Boete -€200.");
+                money = Math.max(0, money - 200);
+                document.getElementById('money-display').innerText = '€' + money;
+                scene.remove(currentCar.mesh);
+                currentCar = null;
+                checkShiftProgress();
+            }
+        }
+
+        function deportCar() {
+            if (!currentCar) return;
+            playSound('stamp');
+            document.getElementById('inspection-panel').style.display = 'none';
+
+            let car = currentCar;
+            currentCar = null;
+
+            if (car.isSmuggler || car.hasFakePassport) {
+                setRadio("Smokkelaar/Vervalser wordt onder escorte teruggeduwd naar de Noordpool!");
+                let deportAnim = setInterval(() => {
+                    car.mesh.position.z += 1.2;
+                    car.mesh.rotation.y += 0.06;
+                    if (car.mesh.position.z > 80) {
+                        clearInterval(deportAnim);
+                        scene.remove(car.mesh);
+                        money += 1200;
+                        document.getElementById('money-display').innerText = '€' + money;
+                        setRadio("Smokkelaar/Vervalser succesvol gedeporteerd! Premie +€1200.");
+                        checkShiftProgress();
+                    }
+                }, 30);
+            } else {
+                gameOver = true;
+                playSound('alarm');
+                document.getElementById('game-over-msg').innerText = "Je hebt een onschuldige burger gedeporteerd! Ontslagen.";
+                document.getElementById('final-money').innerText = '€' + money;
+                document.getElementById('game-over-screen').style.display = 'flex';
+            }
+        }
+
+        function shootSuspect() {
+            if (!currentCar) return;
+            playSound('shot');
+            document.getElementById('inspection-panel').style.display = 'none';
+
+            let car = currentCar;
+            currentCar = null;
+
+            if (car.isSmuggler) {
+                neutralizedCount++;
+                money += 2000;
+                document.getElementById('neutralized-display').innerText = neutralizedCount;
+                document.getElementById('money-display').innerText = '€' + money;
+                
+                triggerTicker("GRINCH NEUTRALISEERD! +€2000");
+                setRadio("GEVAARLIJKE GRINCH SMOKKELAAR UITGESCHAKELD. Premie +€2000.");
+                
+                // Neutralization animation: vehicle shakes, tilts and sinks
+                let hitSteps = 0;
+                let hitAnim = setInterval(() => {
+                    hitSteps++;
+                    car.mesh.position.x += (Math.random() - 0.5) * 0.45;
+                    car.mesh.position.y -= 0.035;
+                    car.mesh.rotation.z += 0.08;
+                    if (hitSteps > 30) {
+                        clearInterval(hitAnim);
+                        scene.remove(car.mesh);
+                        checkShiftProgress();
+                    }
+                }, 30);
+            } else {
+                gameOver = true;
+                playSound('alarm');
+                document.getElementById('game-over-msg').innerText = "Je hebt een onschuldige burger neergeschoten! Levenslange gevangenisstraf!";
+                document.getElementById('final-money').innerText = '€' + money;
+                document.getElementById('game-over-screen').style.display = 'flex';
+            }
+        }
+
+        function triggerTicker(text) {
+            const ticker = document.getElementById('stunt-ticker');
+            ticker.innerText = text;
+            ticker.style.opacity = '1';
+            setTimeout(() => { ticker.style.opacity = '0'; }, 2500);
+        }
+
+        function checkShiftProgress() {
+            shiftVehiclesInspected++;
+            document.getElementById('shift-display').innerText = shiftVehiclesInspected + " / " + shiftTarget;
+            
+            if (shiftVehiclesInspected >= shiftTarget) {
+                showShiftReport();
+            } else {
+                setTimeout(spawnNextCar, 1200);
+                document.getElementById('status-display').innerText = "STAND-BY";
+            }
+        }
+
+        function showShiftReport() {
+            document.getElementById('shift-stats').innerHTML = `Schift ${shiftCount + 1} succesvol afgerond!<br>Verdiend dit schift: Totaal kapitaal €${money}<br>Neutralisaties: ${neutralizedCount}`;
+            document.getElementById('shift-report').style.display = 'block';
+        }
+
+        function nextShift() {
+            document.getElementById('shift-report').style.display = 'none';
+            shiftCount++;
+            shiftVehiclesInspected = 0;
+            document.getElementById('shift-display').innerText = "0 / " + shiftTarget;
+            
+            if (shiftCount === 1) {
+                playerRank = "Marechaussee-Wachtmeester";
+            } else if (shiftCount === 2) {
+                playerRank = "Marechaussee-Adjudant";
+            } else {
+                playerRank = "Luitenant Grensbewaking";
+            }
+            document.getElementById('rank-display').innerText = playerRank;
+            setRadio(`Schift ${shiftCount + 1} gestart. Nieuwe instructies ontvangen.`);
+            setTimeout(spawnNextCar, 1000);
+        }
+
+        function onKeyDown(e) {
+            if (!gameStarted || gameOver) return;
+            switch(e.code) {
+                case 'KeyW': case 'ArrowUp': moveForward = true; break;
+                case 'KeyS': case 'ArrowDown': moveBackward = true; break;
+                case 'KeyA': case 'ArrowLeft': turnLeft = true; break;
+                case 'KeyD': case 'ArrowRight': turnRight = true; break;
+                case 'KeyC':
+                    cameraMode = cameraMode === 'booth' ? 'bike' : 'booth';
+                    setRadio(cameraMode === 'bike' ? "Camera: Yamaha Aerox Achtervolging." : "Camera: Checkpoint Booth.");
+                    break;
+            }
+        }
+
+        function onKeyUp(e) {
+            switch(e.code) {
+                case 'KeyW': case 'ArrowUp': moveForward = false; break;
+                case 'KeyS': case 'ArrowDown': moveBackward = false; break;
+                case 'KeyA': case 'ArrowLeft': turnLeft = false; break;
+                case 'KeyD': case 'ArrowRight': turnRight = false; break;
+            }
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function updateGame() {
+            if (!gameStarted || gameOver) return;
+
+            if (turnLeft) angle += 0.045;
+            if (turnRight) angle -= 0.045;
+
+            if (moveForward) {
+                currentSpeed += acceleration;
+                if (currentSpeed > maxSpeed) currentSpeed = maxSpeed;
+            } else if (moveBackward) {
+                currentSpeed -= acceleration;
+                if (currentSpeed < -maxSpeed / 2) currentSpeed = -maxSpeed / 2;
+            } else {
+                currentSpeed *= friction;
+            }
+
+            posX += Math.sin(angle) * currentSpeed;
+            posZ += Math.cos(angle) * currentSpeed;
+
+            officerBike.position.set(posX, 0.3, posZ);
+            officerBike.rotation.y = angle;
+
+            const time = Date.now() * 0.02;
+            officerBike.userData.sirenLight.material.color.setHex(Math.sin(time) > 0 ? 0xff0000 : 0x0088ff);
+
+            // Rotate searchlight
+            if (searchlight) {
+                searchlight.target.position.x = 10 + Math.sin(Date.now() * 0.001) * 35;
+                searchlight.target.position.z = Math.cos(Date.now() * 0.001) * 35;
+            }
+
+            // Animate rain
+            const positions = rainParticles.geometry.attributes.position.array;
+            for (let i = 1; i < positions.length; i += 3) {
+                positions[i] -= 2.5;
+                if (positions[i] < 0) positions[i] = 150;
+            }
+            rainParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (gameStarted && !gameOver) {
+                updateGame();
+
+                if (cameraMode === 'bike') {
+                    const camDist = 8.0;
+                    const camHeight = 3.8;
+                    const targetCamX = posX - Math.sin(angle) * camDist;
+                    const targetCamZ = posZ - Math.cos(angle) * camDist;
+
+                    camera.position.x += (targetCamX - camera.position.x) * 0.15;
+                    camera.position.y += ((0.3 + camHeight) - camera.position.y) * 0.15;
+                    camera.position.z += (targetCamZ - camera.position.z) * 0.15;
+                    camera.lookAt(posX, 1.2, posZ);
+                } else {
+                    camera.position.set(12, 6.0, 14);
+                    camera.lookAt(0, 1.8, 4);
+                }
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function restartGame() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
